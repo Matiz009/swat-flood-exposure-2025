@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swat River Flood, August 2025 — Exposure Map from Sentinel-1/2 + Machine Learning</title>
+<meta name="description" content="Mapping the August 2025 Swat River flash flood in Pakistan with Sentinel-1 radar, Sentinel-2 optical imagery, openEO and a Random Forest classifier.">
+<style>
+  :root{--ink:#16202a;--muted:#5d6b77;--line:#dde3e8;--bg:#f5f7f8;--card:#fff;--deep:#13283c;--river:#1f78b4;--flood:#e31a1c;--debris:#ff9f1c;--warn:#8a5a00;--warnbg:#fff6e5}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  a{color:var(--river)}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+  header{background:linear-gradient(140deg,#0e1d2b,#1c3b52 55%,#5a4a2e);color:#fff;padding:64px 0 60px}
+  .eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+  h1{font-size:clamp(28px,4.4vw,46px);line-height:1.15;margin:10px 0 14px;max-width:880px}
+  header p{max-width:740px;font-size:17px;opacity:.92;margin:0}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;background:#fff;color:var(--deep)}
+  .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:-34px;position:relative}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 4px 14px rgba(19,40,60,.06)}
+  .stat b{display:block;font-size:30px;color:var(--deep);font-variant-numeric:tabular-nums}
+  .stat span{color:var(--muted);font-size:14px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  section{padding:42px 0 6px}
+  h2{font-size:24px;margin:0 0 14px;color:var(--deep)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+  figure{margin:0}
+  figure img{width:100%;height:auto;display:block;border-radius:6px}
+  figcaption{color:var(--muted);font-size:14px;margin-top:10px}
+  .note{background:var(--warnbg);border:1px solid #f0d9a8;color:var(--warn);border-radius:10px;padding:14px 18px;font-size:15px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:780px){.grid2{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+  td.n{text-align:right;font-variant-numeric:tabular-nums}
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+  ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px 14px 56px;position:relative}
+  ol.steps li::before{content:counter(s);position:absolute;left:16px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--deep);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+  code{background:#eef2f5;padding:1px 6px;border-radius:4px;font-size:.92em}
+  ul.lim{margin:0;padding-left:20px}
+  ul.lim li{margin-bottom:6px}
+  footer{color:var(--muted);font-size:13px;padding:40px 0 50px;border-top:1px solid var(--line);margin-top:44px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Earth observation · Machine learning · Khyber Pakhtunkhwa, Pakistan</div>
+    <h1>Swat River flood, August 2025: what the water left behind</h1>
+    <p>On 15 August 2025 cloudbursts sent the Swat River into high flood. This project maps the flood's footprint along the Mingora–Kalam valley with Sentinel-1 radar, Sentinel-2 optical imagery and a Random Forest classifier, all processed on the Copernicus Data Space through openEO.</p>
+    <div class="btns">
+      <a class="btn" href="assets/Swat_Flood_Exposure_Report_Aug2025.pdf">Report (PDF)</a>
+      <a class="btn ghost" href="notebook.html">Executed notebook</a>
+      <a class="btn ghost" href="Swat_Flood_Exposure_Sentinel_ML.ipynb" download>Download .ipynb</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="stats">
+    <div class="stat"><b>4.97 km²</b><span>flood-affected valley floor</span></div>
+    <div class="stat"><b>451 ha</b><span><i class="dot" style="background:var(--debris)"></i>debris &amp; scour</span></div>
+    <div class="stat"><b>46 ha</b><span><i class="dot" style="background:var(--flood)"></i>flood water still present</span></div>
+    <div class="stat"><b>218 ha</b><span>cropland hit (ESA WorldCover)</span></div>
+  </div>
+
+  <section>
+    <div class="note"><b>Version 1, validation in progress.</b> The results below come from a real run on Copernicus data. Independent validation against UNOSAT's 20 Aug 2025 water map, and counts of people and buildings exposed, are built into the notebook and are being added in the next run.</div>
+  </section>
+
+  <section>
+    <h2>The map</h2>
+    <div class="card">
+      <figure>
+        <img src="assets/fig1_flood_map.png" alt="Three map panels of the Swat valley: Sentinel-2 false colour after the flood, Sentinel-1 radar change on the valley floor, and the Random Forest classification showing river, flood water and debris">
+        <figcaption>(a) Sentinel-2 false colour, 20 Aug 2025. (b) Sentinel-1 VV change on the valley floor, 15 Aug vs the pre-event median (red = brighter after the event). (c) Random Forest classes over hillshade: <span style="color:var(--river)">river</span>, <span style="color:var(--flood)">flood water</span>, <span style="color:var(--debris)">debris/scour</span>.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Key findings</h2>
+    <div class="grid2">
+      <div class="card">
+        <p style="margin-top:0"><b>The flood left scars, not lakes.</b> Debris and scour cover about ten times more land than standing flood water. On the valley floor the radar got <i>brighter</i>, not darker, which fits wet soil, debris and rough surfaces rather than calm water. That's what a flash flood looks like a few hours later.</p>
+        <p style="margin-bottom:0"><b>The lower valley took the hit.</b> The Mingora reach (34.79 N) is the most affected at 178 ha, and the three Khwazakhela reaches add 180 ha. North of Madyan, the mapped impact is almost nil.</p>
+      </div>
+      <div class="card">
+        <table>
+          <tr><th>Flood-affected land</th><th style="text-align:right">ha</th></tr>
+          <tr><td>Cropland</td><td class="n">218.2</td></tr>
+          <tr><td>Widened river channel</td><td class="n">147.0</td></tr>
+          <tr><td>Tree cover</td><td class="n">64.7</td></tr>
+          <tr><td>Grassland</td><td class="n">45.5</td></tr>
+          <tr><td>Bare / sparse</td><td class="n">11.1</td></tr>
+          <tr><td>Built-up</td><td class="n">10.5</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Exposure along the river &amp; what the model relies on</h2>
+    <div class="card">
+      <figure>
+        <img src="assets/fig2_exposure_model.png" alt="Bar chart of flood-affected hectares per 5 km river reach from Mingora to Kalam, and a bar chart of Random Forest feature importances">
+        <figcaption>Left: flood-affected area per 5 km reach, south (Mingora) to north (Kalam). Right: feature importance. NDVI change, post-event MNDWI and post-event radar VV carry the most weight.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Method</h2>
+    <ol class="steps">
+      <li><b>Scene search:</b> the Copernicus OData catalogue found 5 Sentinel-1 passes and 13 Sentinel-2 tiles after the event. The first radar pass (15 Aug) and the clearest optical date (20 Aug) were picked automatically.</li>
+      <li><b>Server-side processing (openEO):</b> terrain-corrected radar backscatter, SCL cloud-masked optical medians, Copernicus DEM and ESA WorldCover, aligned to one 20 m UTM 43N grid with GDAL.</li>
+      <li><b>Valley-floor mask:</b> slope ≤ 15° and ≤ 25 m above the local valley bottom, a HAND proxy. This removes the radar shadow and layover of Swat's steep slopes (124 km² kept).</li>
+      <li><b>Weak labels → Random Forest:</b> strict physical thresholds label clear pixels (122,832 dry, 2,756 water, 5,067 debris). A 200-tree Random Forest on 14 radar, optical and terrain features then classifies every valley-floor pixel, with 2 km blocks held out for testing.</li>
+      <li><b>Exposure &amp; export:</b> the flood footprint is overlaid with land cover per 5 km river reach and exported as GeoTIFF, GeoJSON (492 polygons) and JSON.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Limitations, stated plainly</h2>
+    <div class="card">
+      <ul class="lim">
+        <li><b>Accuracy:</b> the model reproduces its labels on held-out blocks at 100 %. That shows consistency, not accuracy, because the test labels come from the same rules. Independent validation against UNOSAT (FL20250818PAK) is next.</li>
+        <li><b>Timing:</b> flash floods drain within hours, so the open-water area is a lower bound.</li>
+        <li><b>Radar geometry:</b> the pre-event median mixes two ascending orbits, which adds noise to the change signal.</li>
+        <li><b>Terrain:</b> the 30 m DEM is coarse in the Bahrain–Kalam gorges, so real flood pixels there may be missed.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    Mati ul Rehman · Data: Copernicus Sentinel-1/2 (ESA), Copernicus DEM GLO-30, ESA WorldCover · Processing: openEO (CDSE), GDAL, scikit-learn ·
+    <a href="https://github.com/Matiz009">github.com/Matiz009</a> · Related: <a href="https://wapor-sindh-floods-2022.vercel.app/">2022 Sindh floods rainfall (WaPOR v3)</a>
+  </footer>
+</main>
+</body>
+</html>
