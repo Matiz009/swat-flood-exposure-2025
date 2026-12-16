@@ -6,6 +6,8 @@ On 15 August 2025, cloudbursts sent the Swat River (Khyber Pakhtunkhwa, Pakistan
 - a **Random Forest** classifier trained on weak labels: dry, flood water, debris/scour,
 - an overlay with land cover, summarised per 5 km river reach.
 
+**Live site:** https://swat-flood-exposure-2025.vercel.app
+
 > **Status: v1.** These are real results. Independent validation against UNOSAT (FL20250818PAK) and population/building exposure are built into the notebook and come in the next run.
 
 ## Key results (v1)
