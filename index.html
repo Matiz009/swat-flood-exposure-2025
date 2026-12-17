@@ -61,14 +61,14 @@
 
 <main class="wrap">
   <div class="stats">
-    <div class="stat"><b>4.97 km²</b><span>flood-affected valley floor</span></div>
-    <div class="stat"><b>451 ha</b><span><i class="dot" style="background:var(--debris)"></i>debris &amp; scour</span></div>
-    <div class="stat"><b>46 ha</b><span><i class="dot" style="background:var(--flood)"></i>flood water still present</span></div>
-    <div class="stat"><b>218 ha</b><span>cropland hit (ESA WorldCover)</span></div>
-  </div>
+    <div class="stat"><b>26 of 35</b><span>UNOSAT-confirmed damaged buildings inside the map</span></div>
+    <div class="stat"><b>~98×</b><span>better than chance: the map flags only 0.75&nbsp;% of the area</span></div>
+    <div class="stat"><b>441 ha</b><span><i class="dot" style="background:var(--debris)"></i>debris &amp; scour</span></div>
+    <div class="stat"><b>4.81 km²</b><span>flood-affected valley floor (40 ha still water)</span></div>
+      </div>
 
   <section>
-    <div class="note"><b>Version 1, validation in progress.</b> The results below come from a real run on Copernicus data. Independent validation against UNOSAT's 20 Aug 2025 water map, and counts of people and buildings exposed, are built into the notebook and are being added in the next run.</div>
+    <div class="note" style="background:#eaf6ee;border-color:#b9dfc4;color:#1d5b2f"><b>Version 2, validated against UNOSAT.</b> 26 of the 35 buildings UNOSAT confirmed damaged on very-high-resolution imagery fall inside this flood map. Agreement with UNOSAT's flood extent: F1&nbsp;0.54, with 87&nbsp;% precision. Counts of people and buildings exposed come next.</div>
   </section>
 
   <section>
@@ -85,18 +85,18 @@
     <h2>Key findings</h2>
     <div class="grid2">
       <div class="card">
-        <p style="margin-top:0"><b>The flood left scars, not lakes.</b> Debris and scour cover about ten times more land than standing flood water. On the valley floor the radar got <i>brighter</i>, not darker, which fits wet soil, debris and rough surfaces rather than calm water. That's what a flash flood looks like a few hours later.</p>
-        <p style="margin-bottom:0"><b>The lower valley took the hit.</b> The Mingora reach (34.79 N) is the most affected at 178 ha, and the three Khwazakhela reaches add 180 ha. North of Madyan, the mapped impact is almost nil.</p>
+        <p style="margin-top:0"><b>The flood left scars, not lakes.</b> Debris and scour cover about 11 times more land than standing flood water (441 vs 40 ha). On the valley floor the radar got <i>brighter</i>, not darker, which fits wet soil, debris and rough surfaces rather than calm water. That's what a flash flood looks like a few hours later.</p>
+        <p style="margin-bottom:0"><b>The lower valley took the hit.</b> The Mingora reach (34.79 N) is the most affected at 174 ha, and the three Khwazakhela reaches add 173 ha. North of Madyan, the mapped impact is almost nil.</p>
       </div>
       <div class="card">
         <table>
           <tr><th>Flood-affected land</th><th style="text-align:right">ha</th></tr>
-          <tr><td>Cropland</td><td class="n">218.2</td></tr>
-          <tr><td>Widened river channel</td><td class="n">147.0</td></tr>
-          <tr><td>Tree cover</td><td class="n">64.7</td></tr>
-          <tr><td>Grassland</td><td class="n">45.5</td></tr>
-          <tr><td>Bare / sparse</td><td class="n">11.1</td></tr>
-          <tr><td>Built-up</td><td class="n">10.5</td></tr>
+          <tr><td>Cropland</td><td class="n">210.7</td></tr>
+          <tr><td>Widened river channel</td><td class="n">147.5</td></tr>
+          <tr><td>Tree cover</td><td class="n">57.7</td></tr>
+          <tr><td>Grassland</td><td class="n">44.1</td></tr>
+          <tr><td>Bare / sparse</td><td class="n">10.7</td></tr>
+          <tr><td>Built-up</td><td class="n">10.0</td></tr>
         </table>
       </div>
     </div>
@@ -113,13 +113,32 @@
   </section>
 
   <section>
+    <h2>Validation against UNOSAT</h2>
+    <div class="grid2">
+      <div class="card">
+        <p style="margin-top:0"><b>Damaged buildings: the independent test.</b> UNOSAT mapped damaged buildings in Mingora by eye from a WorldView-1 image of 21 Sep 2025: a different sensor, date and method. <b>26 of 35</b> lie inside this flood-affected area (20 m tolerance), while the map flags only <b>0.75 %</b> of the area UNOSAT examined, about <b>98× better than chance</b>. With 35 buildings the sample is small, so treat 74 % as indicative.</p>
+        <p style="margin-bottom:0"><b>Why "water only" scores zero.</b> By 20 Aug, UNOSAT's "flood extent" is mostly land the flood covered, not open water. The 9 ha the model calls water there is the normal river channel, which UNOSAT excludes. The like-for-like comparison is the flood-affected class.</p>
+      </div>
+      <div class="card">
+        <table>
+          <tr><th>vs UNOSAT flood extent (20 Aug)</th><th style="text-align:right">Prec.</th><th style="text-align:right">Recall</th><th style="text-align:right">F1</th></tr>
+          <tr><td>Flood-affected (like-for-like)</td><td class="n">0.87</td><td class="n">0.39</td><td class="n"><b>0.54</b></td></tr>
+          <tr><td>All classes incl. river</td><td class="n">0.81</td><td class="n">0.39</td><td class="n">0.53</td></tr>
+          <tr><td>Water only</td><td class="n">0.00</td><td class="n">0.00</td><td class="n">0.00</td></tr>
+        </table>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:0">Scored inside UNOSAT's own analysis extent (1,820 ha of valley floor). Low recall mostly comes from the valley-floor mask, which leaves out slopes and terraces on purpose.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
     <h2>Method</h2>
     <ol class="steps">
-      <li><b>Scene search:</b> the Copernicus OData catalogue found 5 Sentinel-1 passes and 13 Sentinel-2 tiles after the event. The first radar pass (15 Aug) and the clearest optical date (20 Aug) were picked automatically.</li>
+      <li><b>Scene search:</b> the Copernicus OData catalogue found 5 Sentinel-1 passes and 13 Sentinel-2 tiles after the event. The first radar pass (15 Aug, orbit 100), the pre-event passes on the <i>same</i> orbit (22 Jul, 3 Aug) and the clearest optical date (20 Aug) were picked automatically.</li>
       <li><b>Server-side processing (openEO):</b> terrain-corrected radar backscatter, SCL cloud-masked optical medians, Copernicus DEM and ESA WorldCover, aligned to one 20 m UTM 43N grid with GDAL.</li>
       <li><b>Valley-floor mask:</b> slope ≤ 15° and ≤ 25 m above the local valley bottom, a HAND proxy. This removes the radar shadow and layover of Swat's steep slopes (124 km² kept).</li>
       <li><b>Weak labels → Random Forest:</b> strict physical thresholds label clear pixels (122,832 dry, 2,756 water, 5,067 debris). A 200-tree Random Forest on 14 radar, optical and terrain features then classifies every valley-floor pixel, with 2 km blocks held out for testing.</li>
-      <li><b>Exposure &amp; export:</b> the flood footprint is overlaid with land cover per 5 km river reach and exported as GeoTIFF, GeoJSON (492 polygons) and JSON.</li>
+      <li><b>Validation, exposure &amp; export:</b> UNOSAT's layers (FL20250818PAK) are pulled from its public map service and scored inside its analysis extent. The flood footprint is overlaid with land cover per 5 km river reach and exported as GeoTIFF, GeoJSON (481 polygons) and JSON.</li>
     </ol>
   </section>
 
@@ -127,9 +146,9 @@
     <h2>Limitations, stated plainly</h2>
     <div class="card">
       <ul class="lim">
-        <li><b>Accuracy:</b> the model reproduces its labels on held-out blocks at 100 %. That shows consistency, not accuracy, because the test labels come from the same rules. Independent validation against UNOSAT (FL20250818PAK) is next.</li>
+        <li><b>Accuracy:</b> the 100 % score on held-out blocks only shows the model reproduces its rule-based labels. The real tests are the UNOSAT comparisons above.</li>
         <li><b>Timing:</b> flash floods drain within hours, so the open-water area is a lower bound.</li>
-        <li><b>Radar geometry:</b> the pre-event median mixes two ascending orbits, which adds noise to the change signal.</li>
+        <li><b>Exposure:</b> population (WorldPop) and OpenStreetMap buildings and roads are built into the notebook, but those servers were unreachable from the processing environment, so they are not counted yet.</li>
         <li><b>Terrain:</b> the 30 m DEM is coarse in the Bahrain–Kalam gorges, so real flood pixels there may be missed.</li>
       </ul>
     </div>
